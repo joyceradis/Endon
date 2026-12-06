@@ -1,0 +1,13 @@
+import {modules} from "../modules/registry.js";
+import {diabetes} from "../modules/diabetes.js";
+import {inbox,bindInbox} from "../modules/inbox.js";
+import {candidates} from "../evidence/catalog.js";
+const view=document.querySelector("#view"),nav=document.querySelector("#nav"),search=document.querySelector("#search");
+const statusName={demo:"Demonstração",planned:"Planejado"};
+function active(){const id=location.hash.replace(/^#\//,"");return modules.find(m=>m.id===id)||modules[0];}
+function renderNav(){const selected=active();const term=search.value.toLocaleLowerCase("pt-BR");nav.replaceChildren();for(const m of modules.filter(m=>(m.title+" "+m.topics.join(" ")).toLocaleLowerCase("pt-BR").includes(term))){const a=document.createElement("a");a.href="#/"+m.id;a.textContent=m.title;if(m.id===selected.id)a.setAttribute("aria-current","page");nav.append(a);}if(!nav.children.length){const p=document.createElement("p");p.textContent="Nenhum módulo encontrado.";nav.append(p);}}
+function overview(){return '<div class="eyebrow">Ambiente independente · v0.1</div><h1>Endocrinologia, em sistema.</h1><p>Organização modular de conhecimento, evidências e fluxos de revisão.</p><div class="grid">'+modules.filter(m=>m.id!=="overview").map(m=>'<article class="panel"><span class="state">'+statusName[m.status]+'</span><h2><a href="#/'+m.id+'">'+m.title+'</a></h2><p>'+m.topics.slice(0,3).join(" · ")+'</p></article>').join("")+'</div>';}
+function planned(m){return '<div class="eyebrow">Módulo planejado</div><h1>'+m.title+'</h1><p>Estrutura reservada para curadoria e revisão. Não contém protocolos implementados.</p><div class="grid">'+m.topics.map(t=>'<article class="panel"><span class="state">Pendente</span><h2>'+t+'</h2><p>Conteúdo e critérios de segurança a definir.</p></article>').join("")+'</div>';}
+function evidence(){return '<div class="eyebrow">Conhecimento / proveniência</div><h1>Biblioteca científica</h1><p>Referências candidatas para curadoria; versão, escopo e atualidade ainda não conferidos.</p><div class="grid">'+candidates.map(s=>'<article class="panel"><span class="state">Candidata</span><h2>'+s.publisher+'</h2><p>Domínio: '+s.domain+'</p><a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Consultar instituição</a></article>').join("")+'</div>';}
+function render(){const m=active();renderNav();view.innerHTML=m.id==="overview"?overview():m.id==="diabetes"?diabetes():m.id==="inbox"?inbox():m.id==="evidence"?evidence():planned(m);if(m.id==="inbox")bindInbox(view);document.title=m.title+" · Endon";}
+search.addEventListener("input",renderNav);window.addEventListener("hashchange",render);render();

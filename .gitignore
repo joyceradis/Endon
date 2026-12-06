@@ -155,3 +155,8 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# No clinical data, exports or local configuration
+private-data/
+clinical-data/
+exports/
