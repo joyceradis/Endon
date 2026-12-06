@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
         if: always()
         run: |
           echo "## Endon — evidência técnica" >> "$GITHUB_STEP_SUMMARY"
-          echo "SHA: `$GITHUB_SHA`" >> "$GITHUB_STEP_SUMMARY"
+          printf "SHA: %s\n" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           echo "Escopo: demonstração sintética. Não constitui homologação clínica, aprovação independente ou autorização de deploy." >> "$GITHUB_STEP_SUMMARY"
       - name: Preservar evidências e screenshots
         if: always()
