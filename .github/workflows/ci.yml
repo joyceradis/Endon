@@ -1,18 +1,19 @@
-name: Endon foundation checks
+name: Endon CI
 on:
   push:
-    branches: [main, 'foundation/**']
+    branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  unit:
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          node-version: '22'
-      - run: npm run check
-      - run: npm test
+          persist-credentials: false
+      - name: Validate static application
+        run: node scripts/check.mjs

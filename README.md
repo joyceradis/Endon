@@ -1,21 +1,30 @@
 # Endon
 
-**Endocrinologia e metabolismo · ambiente modular de conhecimento e organização clínica**
+**Endocrinologia e metabolismo · organização de referências, evidências e fluxos de revisão**
 
-Produto independente do ecossistema Joyce Radis. A versão 0.1 é uma demonstração de engenharia exclusivamente com dados sintéticos; não é prontuário, prescrição, calculadora de doses ou dispositivo validado para atendimento.
+Nenhuma das interfaces é um prontuário, uma ferramenta de prescrição ou um produto validado para atendimento. Não use registros, fotografias, credenciais ou outros dados reais.
 
-## Explorar
-- Interface responsiva: `index.html`, rotas por módulo e componentes compartilhados.
-- Diabetes: visualização de registros glicêmicos fictícios, separação entre medições e lacunas.
-- Inbox: simulação de ingestão, revisão e exportação de um registro sintético.
-- Biblioteca: fila de curadoria, sem atribuir validação às referências não revisadas.
-- Obesidade, tireoide e outros domínios: estrutura e inventário, não protocolos implementados.
+## Interfaces
 
-## Engenharia
-`npm test` executa os testes de domínio e integridade (Node 22, sem dependências).
-Sirva a raiz por HTTP em ambiente de desenvolvimento na nuvem para abrir a demonstração; não execute em dispositivos pessoais da mantenedora. Não existe deploy configurado por esta fundação.
+- **Catálogo original (`public/`):** interface em português, navegação por módulos, busca e governança editorial. Continua sendo a saída servida pela configuração existente de Vercel.
+- **Demonstração modular (`index.html` na raiz):** onze rotas por fragmento, registros glicêmicos fictícios, fila de curadoria e revisão/exportação de uma ficha sintética. Módulos planejados não contêm protocolos operacionais. A compilação da demo é separada e não substitui o catálogo publicado.
+
+## Desenvolvimento e validação
+
+Use Node.js 22 em ambiente de desenvolvimento na nuvem.
+
+```sh
+node scripts/check.mjs      # valida o catálogo original
+npm run check && npm test   # valida a demonstração e os contratos sintéticos
+node scripts/build.mjs      # empacota somente a demo em dist/
+```
+
+Sirva `public/` para inspecionar o catálogo ou `dist/` para abrir a demonstração. O workflow de auditoria roda também a navegação em desktop/mobile e a exportação sintética. Nenhum desses checks equivale a aprovação clínica ou muda o destino de publicação.
+
+## Governança editorial
+
+Registre fonte, versão, data de revisão, escopo e status antes de promover uma referência. A versão modular continua restrita a dados sintéticos e não aceita uploads ou registros reais. A disponibilização da demo em um ambiente separado não altera a publicação existente do catálogo.
 
 ## Documentação
-[AGENTS](AGENTS.md) · [Como acrescentar](COMO_ACRESCENTAR.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Segurança](docs/CLINICAL_SAFETY.md) · [Governança](docs/GOVERNANCE.md) · [Contratos](docs/DATA_CONTRACTS.md) · [Inventário](docs/MIGRATION.md) · [Validação](docs/VALIDATION.md)
 
-**Status:** DRAFT. Não integrar dados reais, publicar ou considerar apto a uso clínico sem revisão externa e autorização explícita.
+[AGENTS](AGENTS.md) · [Como acrescentar](COMO_ACRESCENTAR.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Segurança](docs/CLINICAL_SAFETY.md) · [Governança](docs/GOVERNANCE.md) · [Contratos](docs/DATA_CONTRACTS.md) · [Inventário](docs/MIGRATION.md) · [Validação](docs/VALIDATION.md)
