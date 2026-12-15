@@ -7,7 +7,7 @@ Nenhuma das interfaces é um prontuário, uma ferramenta de prescrição ou um p
 ## Interfaces
 
 - **Catálogo original (`public/`):** interface em português, navegação por módulos, busca e governança editorial. Continua sendo a saída servida pela configuração existente de Vercel.
-- **Demonstração modular (`index.html` na raiz):** onze rotas por fragmento, registros glicêmicos fictícios, fila de curadoria e revisão/exportação de uma ficha sintética. Módulos planejados não contêm protocolos operacionais. A compilação da demo é separada e não substitui o catálogo publicado.
+- **Demonstração modular (`index.html` na raiz):** onze rotas por fragmento, registros glicêmicos fictícios, fila de curadoria e revisão/exportação de uma ficha sintética. Módulos planejados não contêm protocolos operacionais. A compilação da demo é separada. A configuração candidata de Vercel empacota a demonstração em `/demo/` sem substituir o catálogo na raiz; acesso público e publicação dependem da validação e da autorização de release.
 
 ## Desenvolvimento e validação
 
