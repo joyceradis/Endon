@@ -8,5 +8,5 @@ for(const path of ['styles.css','app.js']){assert.ok(existsSync('public/'+path),
 execFileSync(process.execPath,['--check','public/app.js'],{stdio:'inherit'});
 const config=JSON.parse(readFileSync('vercel.json','utf8'));
 assert.equal(config.outputDirectory,'public');
-assert.equal(config.buildCommand,'node scripts/check.mjs');
+assert.equal(config.buildCommand,`node scripts/check.mjs && npm run check && npm test && node scripts/build.mjs && node -e "require('node:fs').cpSync('dist','public/demo',{recursive:true})"`);
 console.log('Endon: static checks passed');

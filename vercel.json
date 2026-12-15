@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node scripts/check.mjs",
+  "buildCommand": "node scripts/check.mjs && npm run check && npm test && node scripts/build.mjs && node -e \"require('node:fs').cpSync('dist','public/demo',{recursive:true})\"",
   "installCommand": "",
   "outputDirectory": "public",
   "headers": [
