@@ -25,5 +25,10 @@
         }
       ]
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "studio/v0.3": false
+    }
+  }
 }

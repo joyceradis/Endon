@@ -1,30 +1,19 @@
 # Endon
 
-**Endocrinologia e metabolismo · organização de referências, evidências e fluxos de revisão**
+**[Abrir Endon Studio v0.3](https://endon-preview.joyceradis.chatgpt.site/)** · [Biblioteca](https://endon-preview.joyceradis.chatgpt.site/#/evidence) · [Diabetes](https://endon-preview.joyceradis.chatgpt.site/#/diabetes) · [Revisar exemplo](https://endon-preview.joyceradis.chatgpt.site/#/inbox)
 
-Nenhuma das interfaces é um prontuário, uma ferramenta de prescrição ou um produto validado para atendimento. Não use registros, fotografias, credenciais ou outros dados reais.
+A demonstração pública contém oito áreas de endocrinologia, 13 referências externas e um diário glicêmico fictício. Não aceita dados de pacientes. Os links levam à mesma versão e independem da Vercel.
 
-## Interfaces
+## Código da demonstração
 
-- **Catálogo original (`public/`):** interface em português, navegação por módulos, busca e governança editorial. Continua sendo a saída servida pela configuração existente de Vercel.
-- **Demonstração modular (`index.html` na raiz):** onze rotas por fragmento, registros glicêmicos fictícios, fila de curadoria e revisão/exportação de uma ficha sintética. Módulos planejados não contêm protocolos operacionais. A compilação da demo é separada e não substitui o catálogo publicado.
+[Fontes da versão publicada](studio/) · [Catálogo de referências](studio/dist/evidence/catalog.js) · [Verificações](studio/verify.mjs)
 
-## Desenvolvimento e validação
+Esta branch guarda a cópia da apresentação v0.3 publicada em 15/12/2026, revisão `1adcd5f1dbce2a896211e72e2d57fea02ec8596a` do site. O conteúdo de `studio/dist/` corresponde aos arquivos servidos. Execute `cd studio && node verify.mjs` para conferir o pacote com Node.js 22 ou superior, sem instalar dependências. O site tem publicação independente. Alterar esta cópia não atualiza o site.
 
-Use Node.js 22 em ambiente de desenvolvimento na nuvem.
+## Histórico e escopo
 
-```sh
-node scripts/check.mjs      # valida o catálogo original
-npm run check && npm test   # valida a demonstração e os contratos sintéticos
-node scripts/build.mjs      # empacota somente a demo em dist/
-```
+Os arquivos fora de `studio/` preservam a base de desenvolvimento [`bac0a8f`](https://github.com/joyceradis/Endon/tree/bac0a8fae3970dc52f94c2d0877c5f8f67c0b83a). O catálogo original em `public/` e o protótipo modular da raiz continuam disponíveis para consulta histórica. A rota experimental [#4](https://github.com/joyceradis/Endon/pull/4) é uma alternativa da versão anterior. Esta branch não aciona a publicação da Vercel.
 
-Sirva `public/` para inspecionar o catálogo ou `dist/` para abrir a demonstração. O workflow de auditoria roda também a navegação em desktop/mobile e a exportação sintética. Nenhum desses checks equivale a aprovação clínica ou muda o destino de publicação.
+[Governança](docs/GOVERNANCE.md) · [Segurança clínica](docs/CLINICAL_SAFETY.md) · [Contrato de dados](docs/DATA_CONTRACTS.md)
 
-## Governança editorial
-
-Registre fonte, versão, data de revisão, escopo e status antes de promover uma referência. A versão modular continua restrita a dados sintéticos e não aceita uploads ou registros reais. A disponibilização da demo em um ambiente separado não altera a publicação existente do catálogo.
-
-## Documentação
-
-[AGENTS](AGENTS.md) · [Como acrescentar](COMO_ACRESCENTAR.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Segurança](docs/CLINICAL_SAFETY.md) · [Governança](docs/GOVERNANCE.md) · [Contratos](docs/DATA_CONTRACTS.md) · [Inventário](docs/MIGRATION.md) · [Validação](docs/VALIDATION.md)
+A revisão de interface e a verificação do contrato sintético não constituem validação clínica. Não utilizar em atendimento.
