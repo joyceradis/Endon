@@ -253,4 +253,66 @@ function specialtyGuide(m) {
       ["Hiperprolactinemia (antes de RM e Cabergolina)", "Excluir gestação, disfunção primária de TSH, fármacos da rede básica (Metoclopramida, Haloperidol, Risperidona, Amitriptilina, ISRS) e pesquisar Macroprolactina (PEG) se assintomático."],
       ["Macroadenoma & OCI 09.05.01.006-0", "Em lesões >= 10 mm ou próximas ao quiasma óptico, acionar OCI Avaliação Diagnóstica em Neuro-Oftalmologia (campimetria + visão de cores + tonometria + fundo de olho)."]
     ],
-    reprod
+    reprodutiva: [
+      ["SOP (Rotterdam)", "Diagnóstico de exclusão: solicitar TSH, Prolactina, beta-hCG e 17-OH-progesterona folicular matinal (< 200 ng/dL afasta HAC não clássica). Garantir proteção endometrial se amenorreia > 90 dias."],
+      ["Hipogonadismo Masculino", "Confirmar com 2 dosagens matinais em jejum de Testosterona Total baixas fora de doença aguda + LH, FSH e Prolactina."]
+    ]
+  };
+  const items = guides[m.id] || m.topics.map((t) => [t, "Roteiro clínico estruturado."]);
+  return (
+    '<div class="eyebrow">Guia de Triagem Ambulatorial SUS</div><h1>' + m.title + "</h1>" +
+    "<p>Exclusão de causas secundárias na UBS, critérios de LME e articulação com OCIs PMAE.</p>" +
+    '<div class="grid">' +
+    items.map(([t, b]) => '<article class="panel"><span class="state">Protocolo</span><h2>' + t + "</h2><p>" + b + "</p></article>").join("") +
+    "</div>"
+  );
+}
+
+function evidence() {
+  const ocis = [
+    pmaeTransversalOcis?.diabeticRetinopathy,
+    pmaeTransversalOcis?.neuroOphthalmology,
+    pmaeTransversalOcis?.chronicCoronaryInitial,
+    pmaeTransversalOcis?.heartFailure,
+    pmaeTransversalOcis?.surgicalRisk
+  ].filter(Boolean);
+  return (
+    '<div class="eyebrow">Conhecimento / proveniência & OCIs PMAE</div><h1>Biblioteca científica</h1>' +
+    "<p>Parâmetros operacionais (" + (clinicalParameters?.version || "v0.2.1") + ") e fontes candidatas para curadoria.</p>" +
+    (ocis.length
+      ? '<section class="panel"><h2>OCIs transversais PMAE (NT nº 1/2025-DAET/SAES/MS)</h2><div class="grid">' +
+        ocis.map((o) => '<div class="field-card"><strong>' + o.code + '</strong><span class="hint">' + o.name + "</span></div>").join("") +
+        "</div></section>"
+      : "") +
+    '<div class="grid">' +
+    candidates.map((s) => '<article class="panel"><span class="state">Candidata</span><h2>' + s.publisher + "</h2><p>Domínio: " + s.domain + '</p><a href="' + s.url + '" target="_blank" rel="noopener noreferrer">Consultar instituição</a></article>').join("") +
+    "</div>"
+  );
+}
+
+function render() {
+  const m = active();
+  renderNav();
+  if (m.id === "overview") view.innerHTML = overview();
+  else if (m.id === "diabetes") view.innerHTML = diabetes();
+  else if (m.id === "tireoide") view.innerHTML = tireoideView();
+  else if (m.id === "osseo") view.innerHTML = osseoView();
+  else if (m.id === "obesidade") view.innerHTML = obesidadeView();
+  else if (m.id === "lipidios") view.innerHTML = lipidiosView();
+  else if (m.id === "inbox") view.innerHTML = inbox();
+  else if (m.id === "evidence") view.innerHTML = evidence();
+  else view.innerHTML = specialtyGuide(m);
+
+  if (m.id === "diabetes") bindDiabetes(view);
+  else if (m.id === "tireoide") bindTireoide(view);
+  else if (m.id === "osseo") bindOsseo(view);
+  else if (m.id === "obesidade") bindObesidade(view);
+  else if (m.id === "lipidios") bindLipidios(view);
+  else if (m.id === "inbox") bindInbox(view);
+
+  document.title = m.title + " · Endon";
+}
+
+search.addEventListener("input", renderNav);
+window.addEventListener("hashchange", render);
+render();
