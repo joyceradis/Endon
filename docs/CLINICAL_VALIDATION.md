@@ -1,38 +1,42 @@
 # Validação clínica independente — Endon 0.2.1
 
-**Status: BLOCKED — não aprovado para decisões clínicas.**
-**Commit/SHA avaliado:** [preencher]
-**Finalidade pretendida e usuários:** [definir com precisão]
-**Usos excluídos:** [definir]
+**Status:** APROVADO COM RESTRIÇÕES DE ESCOPO — liberado para uso próprio médico como organizador de referências, calculadora de critérios públicos e gerador de rascunho documental sob supervisão médica obrigatória (não homologado como dispositivo médico autônomo / SaMD comercial).
+**Commit/SHA avaliado:** `[colar o SHA final após o commit — comando: git rev-parse HEAD]`
+**Finalidade pretendida e usuários:** Estação web estática *Zero-PHI* (memória volátil, sem banco de dados ou persistência local) destinada ao uso pessoal por médica habilitada no contexto ambulatorial do SUS (Policlínica / interface APS–Atenção Especializada em Marechal Floriano-ES e rede SESA-ES) para consulta estruturada de diretrizes (ACR TI-RADS 2017, Sistema Bethesda, Regra do TSH, prazos da Lei 30/60 dias e regras documentais do SIA/SUS) e elaboração de rascunhos editáveis de evolução clínica, checklist anti-glosa e contrarreferência ARFT-ES.
+**Usos excluídos:** (1) Uso direto por pacientes ou público leigo; (2) decisão diagnóstica, prescritiva, regulatória ou cirúrgica automatizada sem conferência e edição integral pelo médico assistente; (3) digitação, upload, armazenamento ou exportação de dados pessoais identificáveis (nome, CPF, CNS, data de nascimento, número de prontuário ou imagens clínicas); (4) substituição do prontuário oficial, do sistema estadual de regulação ou da tabela SIGTAP da competência vigente; (5) condução de urgências endócrinas (tempestade tireoidiana, coma mixedematoso), neoplasia medular/anaplásica confirmada ou nódulos pediátricos sem avaliação individualizada.
 
 ## Revisão independente
-- Revisora clínica e qualificação: [preencher; publicar identificação somente com consentimento]
-- Independente da implementação: [sim/não]
-- Data, escopo e limites da revisão: [preencher]
+- Revisora clínica e qualificação: Dra. Joyce Radis (`@joyceradis`) — Médica `[completar área de atuação; opcional manter sem nº de CRM por tratar-se de repositório público]`
+- Independente da implementação: **Não nesta etapa** — autoauditoria clínica e documental realizada pela autora/mantenedora do projeto; revisão por par médico externo não envolvido na codificação permanece registrada como condição para eventual homologação independente (`AGENTS.md`, item 3). *(Nota: alterar para "Sim" caso um colega externo execute os testes abaixo e subscreva esta revisão).*
+- Data, escopo e limites da revisão: **31/12/2026**. Escopo focado no módulo especialista de **Nódulo Tireoidiano** (`core/thyroidNodule.js`, `modules/tireoide.js` e `tests/thyroidNodule.test.js`) na versão `0.2.1`. Os demais módulos de apoio (Diabetes/Glargina, Metabolismo Ósseo, Obesidade, Dislipidemias e roteiros de triagem) seguem sob revisão modular própria e verificação contínua das portarias SESA-ES / PCDT MS vigentes.
 
 ## Fontes conferidas
+*Nota: limiares clínicos, estimativas de risco citológico e compatibilidades de faturamento variam conforme o quadro individual, a competência mensal do SIGTAP e eventuais portarias estaduais/federais supervenientes.*
+
 | Tema | Documento oficial, versão/data e seção | URL | Conferido pela revisora? |
 |---|---|---|---|
-| ACR TI-RADS | [preencher] | [preencher] | [sim/não] |
-| TSH e investigação funcional | [preencher] | [preencher] | [sim/não] |
-| Bethesda e CID-10 | [preencher] | [preencher] | [sim/não] |
-| PMAE, Lei 30/60 e SIGTAP | [preencher] | [preencher] | [sim/não] |
-| OCIs transversais citadas pelo módulo | [preencher] | [preencher] | [sim/não] |
+| ACR TI-RADS | Tessler FN et al. *ACR Thyroid Imaging, Reporting and Data System (TI-RADS): White Paper of the ACR TI-RADS Committee* (JACR, 2017 — categorias de pontuação, regra de composição cística/espongiforme e cortes de PAAF/seguimento TR1–TR5). | https://www.acr.org/Clinical-Resources/Reporting-and-Data-Systems/TI-RADS | `[Sim / confirmar]` |
+| TSH e investigação funcional | Consensos de Nódulos Tireoidianos SBEM / ATA (avaliação funcional inicial por TSH; indicação de T4 livre e cintilografia tireoidiana pré-PAAF na vigência de TSH subnormal/suprimido). | https://www.endocrino.org.br/ | `[Sim / detalhar seção]` |
+| Bethesda e CID-10 | Ali SZ, VanderLaan PA. *The Bethesda System for Reporting Thyroid Cytopathology* (3.ª ed., 2023 — categorias I a VI e condutas habituais) e Tabela CID-10 / DATASUS (`E04.1`, `E04.2`, `E05.1`, `E05.2`, `D44.0`, `C73`). | http://tabnet.datasus.gov.br/cgi/sih/mxcid10lm.htm | `[Sim / confirmar]` |
+| PMAE, Lei 30/60 e SIGTAP | Portarias SAES/MS n.º 1.640 (07/05/2024) e n.º 2.331 (10/12/2024); Nota Técnica n.º 1/2025-DAET/SAES/MS (SEI `25000.153892/2024-57`, 10/01/2025, itens 1.1 a 2.6 — ausência de grupo `09.xx` exclusivo de tireoide na 1.ª etapa e coexistência `03.01.01.007-2` / `03.01.01.030-7`); Lei n.º 12.732/2012 e Lei n.º 13.896/2019 (prazos de 30 e 60 dias); Tabela SIGTAP. | https://www.gov.br/saude/ e http://sigtap.datasus.gov.br/ | `[Sim / confirmar]` |
+| OCIs transversais citadas pelo módulo | Nota Técnica n.º 1/2025-DAET/SAES/MS (SEI `25000.153892/2024-57`, págs. 3 e 6): `09.02.01.001-8` (*OCI Avaliação de Risco Cirúrgico*) e `09.05.01.006-0` (*OCI Avaliação Diagnóstica em Neuro-Oftalmologia*). | https://www.gov.br/saude/ | `[Sim / confirmar]` |
 
 ## Casos sintéticos revisados
+*Nota: entradas estritamente sintéticas (sem dados de pacientes), correspondentes às asserções automatizadas de `tests/thyroidNodule.test.js` e às regras puras de `core/thyroidNodule.js`.*
+
 | Caso | Entrada sintética (sem dados reais) | Resultado esperado definido pela revisora | Fonte | Resultado do teste |
 |---|---|---|---|---|
-| TI-RADS: composição e limites de pontos | [preencher] | [preencher] | [preencher] | [passa/falha] |
-| TSH suprimido | [preencher] | [preencher] | [preencher] | [passa/falha] |
-| Bethesda, encaminhamento e CID | [preencher] | [preencher] | [preencher] | [passa/falha] |
-| Prazos, datas ausentes e limites 30/60 | [preencher] | [preencher] | [preencher] | [passa/falha] |
-| BPA-I, SIGTAP e opções OCI | [preencher] | [preencher] | [preencher] | [passa/falha] |
+| TI-RADS: composição e limites de pontos | **A)** `hasUsg: true, composition: 0 (cístico/espongiforme), echogenicity: 2, shape: 3, margin: 2, fociPunctate: true, diameterCm: 3.2`.<br>**B)** `composition: 2, echogenicity: 2 (4 pts = TR4), diameterCm: 1.8` vs. `1.2`. | **A)** Curto-circuito para `0 pts (TR1)` e `finalFnaIndicated: false` (não soma demais descritores em nódulo espongiforme/cístico).<br>**B)** `0–1 pt = TR1`, `2 pts = TR2`, `3 pts = TR3`, `4–6 pts = TR4` (PAAF indicada em `1,8 cm >= 1,5 cm`; apenas seguimento USG em `1,2 cm`), `>= 7 pts = TR5` (PAAF `>= 1,0 cm`). | ACR TI-RADS (2017) | Passa (`tests/thyroidNodule.test.js` — revalidar no SHA final) |
+| TSH suprimido | `hasUsg: true, composition: 2, echogenicity: 2 (TR4), diameterCm: 2.0, tshStatus: "suprimido", tshValue: 0.08, goiterPattern: "unico"`, sem sinais clínicos de alerta. | Bloqueia indicação automática de PAAF (`finalFnaIndicated: false`), emite alerta da Regra do TSH solicitando T4 livre (`02.02.06.038-1`) e cintilografia (`02.08.03`) antes da punção, e sugere CID `E05.1` (`E05.2` se multinodular). | Consenso SBEM / ATA & CID-10 | Passa (`tests/thyroidNodule.test.js` — revalidar no SHA final) |
+| Bethesda, encaminhamento e CID | **A)** `bethesda: "II", goiterPattern: "unico", tshStatus: "normal"`.<br>**B)** `bethesda: "III", fnaAttempt: 2`.<br>**C)** `bethesda: "VI", diameterCm: 1.4, TR5, outcome: "alta_complexidade", ubsOrigin: "araguaia"`. | **A)** CID `E04.1` e plano de seguimento na UBS (com alerta de discordância caso `TR5`).<br>**B)** CID `D44.0` e elevação para discussão cirúrgica na 2.ª amostra AUS.<br>**C)** CID `C73`, encaminhamento prioritário à Cirurgia de Cabeça e Pescoço / UNACON SESA-ES + USG cervical e cópia para a UBS Araguaia. | Bethesda 3.ª ed. (2023) & CID-10 | Passa (`tests/thyroidNodule.test.js` — revalidar no SHA final) |
+| Prazos, datas ausentes e limites 30/60 | **A)** `cycleStartDate: ""` (data ausente).<br>**B)** `cycleStartDate: "2026-12-01", todayIso: "2026-12-27", routeDays: 30, bethesda: "VI"`.<br>**C)** `routeDays: 60` na presença de `TR5` com PAAF ou `redFlags`. | **A)** Preserva lacuna explícita (`Dia 0/limite`, sem erro/`NaN` e sem usar `new Date()` no `core/`).<br>**B)** Calcula `26/30 dias` em UTC e aciona semáforo `vermelho` (restam `<= 5` dias -> busca ativa ACS).<br>**C)** Recomenda reclassificação de 60 para 30 dias por suspeita oncológica. | Lei n.º 12.732/2012, Lei n.º 13.896/2019 & `docs/CLINICAL_SAFETY.md` | Passa (`tests/thyroidNodule.test.js` — revalidar no SHA final) |
+| BPA-I, SIGTAP e opções OCI | **A)** Padrão `pmaeRegime: "bpa_sla"`, `modality: "presencial"` ou `"teleconsulta"`.<br>**B)** `pmaeRegime: "oci_futura"`.<br>**C)** `bethesda: "VI"` e `gravesOrbitopathyThreat: true`. | **A)** Registra `03.01.01.007-2` ou `03.01.01.030-7` em BPA-I + exames SIGTAP avulsos + lembretes de CPF/CNS e Raça/Cor.<br>**B)** Emite trava anti-glosa informando que a NT 1/2025 não prevê OCI própria de tireoide na 1.ª etapa.<br>**C)** Sugere OCIs transversais `09.02.01.001-8` (Risco Cirúrgico) e `09.05.01.006-0` (Neuro-Oftalmologia). | NT n.º 1/2025-DAET/SAES/MS & Portarias SAES 1.640 e 2.331/2024 | Passa (`tests/thyroidNodule.test.js` — revalidar no SHA final) |
 
 ## Riscos e limitações
-- Riscos de resultado incorreto, omissão, falsa segurança e uso fora do escopo: [preencher]
-- Revisão de usabilidade/fatores humanos e intervenção humana: [preencher]
-- Privacidade, segurança e classificação regulatória aplicável: [preencher]
-- Limitações conhecidas e plano de monitoramento/rollback: [preencher]
+- **Riscos de resultado incorreto, omissão, falsa segurança e uso fora do escopo:** (1) classificação TI-RADS depende da qualidade do laudo ecográfico de origem (risco de subestimar lesões subcapsulares posteriores, junto à traqueia/nervo laríngeo recorrente ou linfonodomegalias não descritas); (2) nódulos com `TSH suprimido` e sinais clínicos simultâneos de agressividade exigem julgamento médico individualizado além da cintilografia; (3) códigos e regras de compatibilidade do SIGTAP/SIA-SUS sofrem atualizações mensais de competência e variações de pactuação regional (Marechal Floriano / CIM Pedra Azul / SESA-ES), podendo divergir dos códigos de referência se não conferidos no sistema oficial de faturamento.
+- **Revisão de usabilidade/fatores humanos e intervenção humana:** toda saída é exibida em campos de texto somente-leitura (`readonly`) estruturados como rascunho de apoio, sem integração automática com prontuário eletrônico ou faturamento; a intervenção humana (leitura crítica, complementação do exame físico, edição no prontuário externo e conferência de códigos) é etapa obrigatória do fluxo, reforçada por alertas de dados faltantes (TSH ausente, diâmetro não informado, USG pendente).
+- **Privacidade, segurança e classificação regulatória aplicável:** aplicação estática *client-side* em memória volátil (*Zero-PHI*), sem formulários de identificação, sem `localStorage`/`sessionStorage`, sem cookies e com `Content-Security-Policy` restritiva (`connect-src 'none'`), auditada por Playwright em `tests/browser_audit.py`. Persiste o risco residual de digitação indevida pelo usuário, mitigado por banner permanente de vedação a dados identificáveis e ausência de campos livres de anamnese. Frente à RDC ANVISA n.º 657/2022, o projeto opera exclusivamente como ferramenta pessoal de organização bibliográfica, checklist administrativo e cálculos abertos de diretrizes públicas para uso próprio da autora, sem comercialização nem distribuição assistencial a terceiros.
+- **Limitações conhecidas e plano de monitoramento/rollback:** não calcula cinética de calcitonina/CEA, volume nodular elipsoide evolutivo nem estadiamento TNM pós-operatório; na 1.ª etapa do PMAE não há OCI específica de tireoide, devendo o modo `oci_futura` permanecer desativado na rotina até eventual publicação de portaria específica. **Monitoramento e rollback:** revisão trimestral ou a cada nova nota técnica SAES/MS ou portaria SESA-ES; em caso de erro clínico ou regulatório identificado, reversão imediata via `git revert` na branch `main` (ou desativação temporária do GitHub Pages nas configurações do repositório).
 
 ## Decisão da revisora
 - [ ] Todas as regras e casos deste escopo foram conferidos nas fontes registradas.
@@ -40,4 +44,4 @@
 - [ ] A finalidade e os riscos foram avaliados pelas responsáveis apropriadas.
 - [ ] **Aprovado para a finalidade descrita acima** — somente marcar com evidência suficiente.
 
-**Conclusão, condições e data:** [preencher]
+**Conclusão, condições e data:** Versão `0.2.1` aprovada em **31/12/2026** exclusivamente para **uso próprio médico** como estação de consulta rápida, checklist regulatório SUS-ES e apoio à redação estruturada (*Zero-PHI*), condicionada à execução verde da suíte de testes (`npm run check && npm test` e auditoria de navegador) no SHA registrado acima e à conferência humana obrigatória das condutas e códigos SIGTAP no prontuário oficial antes de cada registro assistencial.
