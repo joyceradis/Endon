@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Endon — Estação Ambulatorial de Endocrinologia SUS-ES e OCIs PMAE (Zero-PHI)">
+  <title>Endon | Endocrinologia Ambulatorial SUS-ES</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">endon<span>.</span></a>
+    <span class="tag">ESTAÇÃO AMBULATORIAL SUS-ES · PMAE / OCIs · ZERO-PHI</span>
+  </header>
+  <main>
+    <aside>
+      <div class="eyebrow">AMBULATÓRIO</div>
+      <nav aria-label="Módulos">
+        <button data-module="diabetes" aria-pressed="true">Diabetes (DM2/DM1)</button>
+        <button data-module="thyroid" aria-pressed="false">Tireoide &amp; TI-RADS</button>
+        <button data-module="bone" aria-pressed="false">Metabolismo Ósseo</button>
+        <button data-module="obesity" aria-pressed="false">Obesidade &amp; Bariátrica</button>
+        <button data-module="lipids" aria-pressed="false">Dislipidemias</button>
+        <button data-module="triage" aria-pressed="false">Adrenal · Hipófise · OCIs</button>
+        <button data-module="all" aria-pressed="false">Catálogo &amp; Fontes</button>
+      </nav>
+    </aside>
+    <section class="workspace">
+      <div class="eyebrow">ENDON / APOIO À DECISÃO CLÍNICA</div>
+      <h1 id="section-title">Diabetes Ambulatorial SUS</h1>
+      <div class="notice">Sessão volátil Zero-PHI (nenhum dado pessoal é salvo ou transmitido). Inclui OCIs transversais da Nota Técnica nº 1/2025-DAET/SAES/MS, pré-auditoria LME (Farmácia Cidadã ES) e Contrarreferência ARFT-ES.</div>
+      <div class="toolbar">
+        <span class="status" id="active-subtitle">CKD-EPI 2021 · Travas RENAME · NPH/Regular · OCI 09.05.01.004-3 &amp; LME</span>
+        <label>Filtrar catálogo <input id="search" type="search" placeholder="Buscar módulo ou OCI"></label>
+      </div>
+      <div id="workstation" aria-live="polite"></div>
+      <div id="cards" class="cards"></div>
+    </section>
+  </main>
+  <footer>ENDON · v0.2.0 · Uso próprio · Memória volátil sem dados identificáveis</footer>
+</body>
+</html>
