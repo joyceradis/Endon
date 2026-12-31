@@ -8,7 +8,7 @@
 **Usos excluídos:** (1) Uso direto por pacientes ou público leigo; (2) decisão diagnóstica, prescritiva, regulatória ou cirúrgica automatizada sem conferência e edição integral pelo médico assistente; (3) digitação, upload, armazenamento ou exportação de dados pessoais identificáveis (nome, CPF, CNS, data de nascimento, número de prontuário ou imagens clínicas); (4) substituição do prontuário oficial, do sistema estadual de regulação ou da tabela SIGTAP da competência vigente; (5) condução de urgências endócrinas (tempestade tireoidiana, coma mixedematoso), neoplasia medular/anaplásica confirmada ou nódulos pediátricos sem avaliação individualizada.
 
 ## Revisão independente
-- Revisora clínica e qualificação: Dra. Joyce Radis de Spuza (`@joyceradis`) — Médica Clínica, Pós Graduada em Endocrinologia e Metabologia e Perita Judicial 
+- Revisora clínica e qualificação: Dra. Joyce Radis de Souza (`@joyceradis`) — Médica Clínica, Pós Graduada em Endocrinologia e Metabologia e Perita Judicial
 - Independente da implementação: **Não nesta etapa** — autoauditoria clínica e documental realizada pela autora/mantenedora do projeto; revisão por par médico externo não envolvido na codificação permanece registrada como condição para eventual homologação independente (`AGENTS.md`, item 3).
 - Data, escopo e limites da revisão: **31/12/2026**. Escopo focado no módulo especialista de **Nódulo Tireoidiano** (`core/thyroidNodule.js`, `modules/tireoide.js` e `tests/thyroidNodule.test.js`) na versão `0.2.1`. Os demais módulos de apoio (Diabetes/Glargina, Metabolismo Ósseo, Obesidade, Dislipidemias e roteiros de triagem) seguem sob revisão modular própria e verificação contínua das portarias SESA-ES / PCDT MS vigentes.
 
