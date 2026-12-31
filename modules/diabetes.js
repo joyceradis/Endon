@@ -1,10 +1,14 @@
 import { syntheticLog } from "../ingestion/fixtures.js";
+import { summarize } from "../core/records.js";
 import {
-  summarize,
-  clinicalSlots,
-  evaluateClinicalDiabetesSession,
-  buildSusDiabetesNotes
-} from "../core/records.js";
+  clinicalGlucoseSlots,
+  evaluateDiabetesSus,
+  formatDiabetesSusOutputs
+} from "../core/clinical.js";
+import {
+  evaluateGlargineSwitchSus,
+  formatGlargineLmeBlock
+} from "../core/glargine.js";
 
 const label = {
   jejum: "Jejum",
@@ -38,132 +42,204 @@ export function logTable() {
   );
 }
 
+function barHeightClass(val, max) {
+  if (val === null || max <= 0) return "bar-empty";
+  const pct = Math.min(100, Math.max(10, Math.round((val / max) * 10) * 10));
+  return "bar-h" + pct;
+}
+
 export function diabetes() {
   const s = summarize(syntheticLog);
-  const slotInputs = clinicalSlots
+  const max = Math.max(
+    ...syntheticLog.observations.filter((o) => o.value !== null).map((o) => o.value),
+    1
+  );
+
+  const slotCards = clinicalGlucoseSlots
     .map(
-      (sl) => `
-      <div class="panel" style="padding:0.75rem">
-        <label for="gl-${sl.id}"><strong>${sl.label}</strong></label>
-        <input id="gl-${sl.id}" data-slot="${sl.id}" type="text" inputmode="numeric" placeholder="mg/dL ou ?" style="width:100%;margin-top:0.35rem" />
-        <small class="muted">Vazio = ausente | "?" = ilegível</small>
-      </div>`
+      (sl) =>
+        '<div class="field-card">' +
+        '<label for="gl-' + sl.id + '">' + sl.label + "</label>" +
+        '<input id="gl-' + sl.id + '" class="ctl" type="text" inputmode="numeric" placeholder="mg/dL ou ?">' +
+        '<span class="hint">Vazio = ausente · ? = ilegível</span>' +
+        "</div>"
     )
     .join("");
 
-  return `
-    <div class="eyebrow">Diabetes / Ambulatório SUS (Zero-PHI)</div>
-    <h1>Registros glicêmicos e decisão clínica</h1>
-    <p>Memória volátil (nenhum dado identificável é salvo). Preencha os dados da consulta para calcular TFGe, segurança RENAME, alertas de NPH e textos de prontuário/APS.</p>
-
-    <section class="panel" id="endon-dm-workstation">
-      <h2>1. Dados objetivos e esquema em uso</h2>
-      <div class="grid">
-        <div><label>Idade (anos)<br><input id="dm-age" type="number" value="64" min="18" max="110"></label></div>
-        <div><label>Sexo<br><select id="dm-sex"><option value="F">Feminino</option><option value="M">Masculino</option></select></label></div>
-        <div><label>Peso (kg)<br><input id="dm-weight" type="number" step="0.1" placeholder="Ex: 74"></label></div>
-        <div><label>HbA1c (%)<br><input id="dm-a1c" type="number" step="0.1" placeholder="Ex: 8.6"></label></div>
-        <div><label>Creatinina (mg/dL)<br><input id="dm-cr" type="number" step="0.01" placeholder="Ex: 1.35"></label></div>
-        <div><label>Metformina (mg/dia)<br><input id="dm-met-dose" type="number" step="500" value="2000"></label></div>
-      </div>
-
-      <div class="grid" style="margin-top:0.75rem">
-        <div><label>NPH Manhã (UI)<br><input id="dm-nph-m" type="number" value="0" min="0"></label></div>
-        <div><label>NPH Almoço (UI)<br><input id="dm-nph-l" type="number" value="0" min="0"></label></div>
-        <div><label>NPH Noite (UI)<br><input id="dm-nph-n" type="number" value="0" min="0"></label></div>
-        <div><label>Regular Total/dia (UI)<br><input id="dm-reg" type="number" value="0" min="0"></label></div>
-      </div>
-
-      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.75rem">
-        <label><input id="dm-frail" type="checkbox"> Idoso frágil / multimorbidade</label>
-        <label><input id="dm-bedtime" type="checkbox" checked> NPH noturna às 22h (desmarcar se faz no jantar)</label>
-        <label><input id="dm-glib" type="checkbox"> Usa Glibenclamida</label>
-        <label><input id="dm-cvd" type="checkbox"> DCV estabelecida</label>
-      </div>
-
-      <h2 style="margin-top:1.25rem">2. Mapa glicêmico do caderninho (mg/dL)</h2>
-      <div class="grid">${slotInputs}</div>
-
-      <div style="margin-top:1rem;display:flex;gap:0.75rem;flex-wrap:wrap">
-        <button type="button" id="dm-calc-btn">Processar conduta e gerar textos</button>
-        <button type="button" id="dm-copy-evol">Copiar Evolução + Checklist LME</button>
-        <button type="button" id="dm-copy-aps">Copiar Contrarreferência APS</button>
-      </div>
-
-      <div id="dm-results" style="margin-top:1rem"></div>
-      <textarea id="dm-out-evol" rows="9" readonly style="width:100%;margin-top:0.75rem" placeholder="A evolução estruturada aparecerá aqui..."></textarea>
-      <textarea id="dm-out-aps" rows="6" readonly style="width:100%;margin-top:0.5rem" placeholder="A contrarreferência para a UBS aparecerá aqui..."></textarea>
-    </section>
-
-    <details class="panel" style="margin-top:1.25rem">
-      <summary>Fixture de auditoria técnica (${s.recorded} registrados, ${s.missing} ausentes, ${s.unreadable} ilegíveis — DEMO-001)</summary>
-      ${logTable()}
-      <div class="section"><a href="#/inbox">Abrir central de conferência</a></div>
-    </details>
-  `;
+  return (
+    '<div class="eyebrow">Diabetes / Ambulatório SUS-ES, Glargina & OCIs PMAE (Zero-PHI)</div>' +
+    "<h1>Registros glicêmicos</h1>" +
+    "<p>Sessão volátil em memória (sem nome, CPF ou CNS). Calcula TFGe CKD-EPI 2021, travas RENAME, conversão NPH para Glargina U100 (UBS direta vs. LME Portaria 056-R), OCIs transversais (NT 1/2025) e Contrarreferência APS.</p>" +
+    '<section class="panel" id="dm-workstation">' +
+    "<h2>1. Parâmetros clínicos e esquema atual</h2>" +
+    '<div class="form-grid">' +
+    '<div class="field"><label for="dm-type">Tipo de Diabetes</label><select id="dm-type" class="ctl"><option value="DM2" selected>DM2</option><option value="DM1">DM1</option></select></div>' +
+    '<div class="field"><label for="dm-age">Idade (anos)</label><input id="dm-age" class="ctl" type="number" min="2" max="115" value="64"></div>' +
+    '<div class="field"><label for="dm-sex">Sexo biológico</label><select id="dm-sex" class="ctl"><option value="F">Feminino</option><option value="M">Masculino</option></select></div>' +
+    '<div class="field"><label for="dm-weight">Peso (kg)</label><input id="dm-weight" class="ctl" type="number" step="0.1" placeholder="Ex: 74"></div>' +
+    '<div class="field"><label for="dm-a1c">HbA1c (%)</label><input id="dm-a1c" class="ctl" type="number" step="0.1" placeholder="Ex: 8.6"></div>' +
+    '<div class="field"><label for="dm-cr">Creatinina (mg/dL)</label><input id="dm-cr" class="ctl" type="number" step="0.01" placeholder="Ex: 1.35"></div>' +
+    '<div class="field"><label for="dm-met">Metformina (mg/dia)</label><input id="dm-met" class="ctl" type="number" step="250" value="2000"></div>' +
+    '<div class="field"><label for="dm-nph-m">NPH Manhã (UI)</label><input id="dm-nph-m" class="ctl" type="number" min="0" value="0"></div>' +
+    '<div class="field"><label for="dm-nph-l">NPH Almoço (UI)</label><input id="dm-nph-l" class="ctl" type="number" min="0" value="0"></div>' +
+    '<div class="field"><label for="dm-nph-n">NPH Noite (UI)</label><input id="dm-nph-n" class="ctl" type="number" min="0" value="0"></div>' +
+    '<div class="field"><label for="dm-reg">Regular Total/dia (UI)</label><input id="dm-reg" class="ctl" type="number" min="0" value="0"></div>' +
+    '<div class="field"><label for="dm-hypo-wk">Hipos/sem (mapa 30d)</label><input id="dm-hypo-wk" class="ctl" type="number" min="0" value="0" placeholder="<54 ou sintom <70"></div>' +
+    '<div class="field"><label for="dm-hypo-noc">Hipos noturnas/sem</label><input id="dm-hypo-noc" class="ctl" type="number" min="0" value="0"></div>' +
+    "</div>" +
+    '<div class="checks-row">' +
+    '<label class="chk"><input id="dm-frail" type="checkbox"> Idoso frágil / multimorbidade</label>' +
+    '<label class="chk"><input id="dm-22h" type="checkbox" checked> NPH noturna às 22h (desmarcar se jantar)</label>' +
+    '<label class="chk"><input id="dm-lipo-ok" type="checkbox"> Lipo-hipertrofia afastada (rodízio ok)</label>' +
+    '<label class="chk"><input id="dm-homo-ok" type="checkbox"> Homogeneização suave da NPH conferida</label>' +
+    '<label class="chk"><input id="dm-glib" type="checkbox"> Em uso de Glibenclamida</label>' +
+    '<label class="chk"><input id="dm-cvd" type="checkbox"> DCV aterosclerótica estabelecida</label>' +
+    '<label class="chk"><input id="dm-ret" type="checkbox" checked> Rastreio retinopatia pendente (OCI 09.05.01.004-3)</label>' +
+    '<label class="chk"><input id="dm-cadhf" type="checkbox"> Suspeita coronariana / IC (OCIs 09.02.01.003-4 / 006-9)</label>' +
+    "</div>" +
+    '<h2 class="subhead">2. Mapa glicêmico do caderninho da UBS (7 pontos)</h2>' +
+    '<div class="form-grid">' + slotCards + "</div>" +
+    '<div class="actions">' +
+    '<button type="button" id="dm-run">Calcular segurança, Glargina e textos SUS</button>' +
+    '<button type="button" class="btn-sec" id="dm-copy-pront">Copiar Evolução + LME + OCI</button>' +
+    '<button type="button" class="btn-sec" id="dm-copy-aps">Copiar Contrarreferência UBS</button>' +
+    "</div>" +
+    '<div id="dm-badges" class="badges-box" role="status"></div>' +
+    '<div class="out-grid">' +
+    '<div class="field"><label for="dm-out-pront">Evolução estruturada, Conversão Glargina, LME e OCIs PMAE</label><textarea id="dm-out-pront" class="ctl out-area" rows="12" readonly placeholder="Clique em Calcular para gerar evolução, conversão NPH->Glargina, checklist LME e OCIs..."></textarea></div>' +
+    '<div class="field"><label for="dm-out-aps">Contrarreferência ARFT-ES para a equipe de APS / UBS</label><textarea id="dm-out-aps" class="ctl out-area" rows="12" readonly placeholder="Clique em Calcular para gerar o plano compartilhado com a UBS..."></textarea></div>' +
+    "</div>" +
+    "</section>" +
+    '<div class="grid">' +
+    [
+      [s.recorded, "Registrados (DEMO-001)"],
+      [s.missing, "Ausentes (DEMO-001)"],
+      [s.unreadable, "Ilegíveis (DEMO-001)"]
+    ]
+      .map(([n, t]) => '<div class="panel"><h2>' + n + "</h2><p>" + t + "</p></div>")
+      .join("") +
+    "</div>" +
+    '<section class="panel">' +
+    "<h2>Distribuição por horário (fixture sintética DEMO-001)</h2>" +
+    '<div class="chart" aria-hidden="true">' +
+    syntheticLog.observations
+      .map(
+        (o) =>
+          '<div class="bar-col"><div>' +
+          (o.value === null ? "—" : o.value) +
+          '</div><div class="bar ' +
+          barHeightClass(o.value, max) +
+          '"></div><div class="bar-label">' +
+          label[o.slot] +
+          "</div></div>"
+      )
+      .join("") +
+    "</div>" +
+    logTable() +
+    '<p class="muted">Lacunas preservadas no contrato sintético v1.</p>' +
+    "</section>" +
+    '<div class="section"><a href="#/inbox">Abrir central de conferência</a></div>'
+  );
 }
 
-export function mountDiabetesWorkstation(root = document) {
-  const btn = root.querySelector("#dm-calc-btn");
-  if (!btn) return;
+function parseNum(el) {
+  if (!el || el.value === "") return null;
+  const v = Number(String(el.value).replace(",", "."));
+  return Number.isFinite(v) ? v : null;
+}
 
-  const parseSlotInput = (raw, slotId) => {
-    const trimmed = raw.trim();
-    if (!trimmed) return { slot: slotId, status: "missing", value: null };
-    if (trimmed === "?") return { slot: slotId, status: "unreadable", value: null };
-    const num = Number(trimmed.replace(",", "."));
-    if (!Number.isFinite(num) || num < 0) return { slot: slotId, status: "unreadable", value: null };
-    return { slot: slotId, status: "recorded", value: num };
-  };
+function copyField(root, selector, statusEl) {
+  const area = root.querySelector(selector);
+  if (!area || !area.value) return;
+  area.select();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(area.value).catch(() => {});
+  }
+  if (statusEl) statusEl.textContent = "Texto copiado para a área de transferência.";
+}
 
-  const runEvaluation = () => {
-    const metDose = Number(root.querySelector("#dm-met-dose")?.value || 0);
+export function bindDiabetes(root) {
+  const runBtn = root.querySelector("#dm-run");
+  if (!runBtn) return;
+  const badges = root.querySelector("#dm-badges");
+
+  const compute = () => {
+    const glucoseMap = clinicalGlucoseSlots.map((sl) => {
+      const raw = (root.querySelector("#gl-" + sl.id)?.value || "").trim();
+      if (!raw) return { slot: sl.id, status: "missing", value: null };
+      if (raw === "?") return { slot: sl.id, status: "unreadable", value: null };
+      const num = Number(raw.replace(",", "."));
+      if (!Number.isFinite(num) || num < 0) return { slot: sl.id, status: "unreadable", value: null };
+      return { slot: sl.id, status: "recorded", value: num };
+    });
+
+    const hasSevereOrNocturnalInMap = glucoseMap.some(
+      (o) =>
+        o.status === "recorded" &&
+        typeof o.value === "number" &&
+        (o.value < 54 || (o.slot === "madrugada" && o.value < 70))
+    );
+
     const input = {
-      ageYears: Number(root.querySelector("#dm-age")?.value || 58),
+      dmType: root.querySelector("#dm-type")?.value || "DM2",
+      ageYears: parseNum(root.querySelector("#dm-age")),
       sex: root.querySelector("#dm-sex")?.value || "F",
       frail: Boolean(root.querySelector("#dm-frail")?.checked),
-      weightKg: Number(root.querySelector("#dm-weight")?.value || 0) || null,
-      a1c: Number(root.querySelector("#dm-a1c")?.value || 0) || null,
-      creatinineMgDl: Number(root.querySelector("#dm-cr")?.value || 0) || null,
-      onMetformin: metDose > 0,
-      metforminDoseMg: metDose,
-      nphMorning: Number(root.querySelector("#dm-nph-m")?.value || 0),
-      nphLunch: Number(root.querySelector("#dm-nph-l")?.value || 0),
-      nphNight: Number(root.querySelector("#dm-nph-n")?.value || 0),
-      nphNightAtBedtime22h: Boolean(root.querySelector("#dm-bedtime")?.checked),
-      regularTotal: Number(root.querySelector("#dm-reg")?.value || 0),
+      weightKg: parseNum(root.querySelector("#dm-weight")),
+      a1c: parseNum(root.querySelector("#dm-a1c")),
+      creatinineMgDl: parseNum(root.querySelector("#dm-cr")),
+      metforminDoseMg: parseNum(root.querySelector("#dm-met")) || 0,
+      nphMorning: parseNum(root.querySelector("#dm-nph-m")) || 0,
+      nphLunch: parseNum(root.querySelector("#dm-nph-l")) || 0,
+      nphNight: parseNum(root.querySelector("#dm-nph-n")) || 0,
+      nphNightAt22h: Boolean(root.querySelector("#dm-22h")?.checked),
+      regularTotal: parseNum(root.querySelector("#dm-reg")) || 0,
+      weeklyHypoCount30d: parseNum(root.querySelector("#dm-hypo-wk")) || 0,
+      nocturnalHypoPerWeek30d: parseNum(root.querySelector("#dm-hypo-noc")) || 0,
+      lipohypertrophyChecked: Boolean(root.querySelector("#dm-lipo-ok")?.checked),
+      homogenizationChecked: Boolean(root.querySelector("#dm-homo-ok")?.checked),
       onGlibenclamide: Boolean(root.querySelector("#dm-glib")?.checked),
       hasEstablishedCvd: Boolean(root.querySelector("#dm-cvd")?.checked),
-      glucoseMap: clinicalSlots.map((sl) =>
-        parseSlotInput(root.querySelector(`#gl-${sl.id}`)?.value || "", sl.id)
-      )
+      retinopathyPending: Boolean(root.querySelector("#dm-ret")?.checked),
+      suspectedHeartFailureOrCad: Boolean(root.querySelector("#dm-cadhf")?.checked),
+      glucoseMap
     };
 
-    const evaluation = evaluateClinicalDiabetesSession(input);
-    const notes = buildSusDiabetesNotes(input, evaluation);
+    const res = evaluateDiabetesSus(input);
+    const glargine = evaluateGlargineSwitchSus({
+      ...input,
+      egfr: res.egfr,
+      hasSevereOrLevel2HypoInMap: hasSevereOrNocturnalInMap
+    });
+    const texts = formatDiabetesSusOutputs(input, res);
+    const glargineBlock = formatGlargineLmeBlock(input, glargine);
 
-    const resBox = root.querySelector("#dm-results");
-    if (resBox) {
-      const egfrBadge = evaluation.egfr !== null ? `TFGe CKD-EPI: <strong>${evaluation.egfr} mL/min</strong>` : "TFGe: informe creatinina";
-      const insulinBadge = evaluation.tdiPerKg !== null ? ` · Dose total insulina: <strong>${evaluation.tdiPerKg} UI/kg/dia</strong>` : "";
-      resBox.innerHTML = `<p>${egfrBadge}${insulinBadge}</p>`;
+    if (badges) {
+      const parts = [
+        res.egfr !== null ? "TFGe CKD-EPI: " + res.egfr + " mL/min (" + res.kdigo + ")" : "TFGe: sem Cr/idade>=18",
+        glargine.recommendedGlargineUi !== null
+          ? "Glargina sugerida: " + glargine.recommendedGlargineUi + " UI 1x/dia (" + (glargine.accessCategory === "ubs_direta" ? "UBS direta" : "LME Farmácia Cidadã") + ")"
+          : "Sem NPH basal informada",
+        "Alertas: " + res.alerts.length + " · Travas pré-troca: " + glargine.safetyPendencies.length
+      ];
+      badges.textContent = parts.join(" · ");
     }
 
-    const evolArea = root.querySelector("#dm-out-evol");
-    const apsArea = root.querySelector("#dm-out-aps");
-    if (evolArea) evolArea.value = notes.evolucao;
-    if (apsArea) apsArea.value = notes.contrarreferenciaAps;
+    const pOut = root.querySelector("#dm-out-pront");
+    const aOut = root.querySelector("#dm-out-aps");
+    if (pOut) {
+      pOut.value = glargineBlock ? texts.prontuario + "\n\n" + glargineBlock : texts.prontuario;
+    }
+    if (aOut) {
+      const glargineAps =
+        glargine.recommendedGlargineUi !== null
+          ? "\n5. Transição p/ Glargina U100 (se efetivada): " + glargine.conversionRationale + " " + glargine.titrationGuide
+          : "";
+      aOut.value = texts.contrarreferencia + glargineAps;
+    }
   };
 
-  btn.addEventListener("click", runEvaluation);
-
-  root.querySelector("#dm-copy-evol")?.addEventListener("click", () => {
-    const val = root.querySelector("#dm-out-evol")?.value;
-    if (val) navigator.clipboard?.writeText(val);
-  });
-
-  root.querySelector("#dm-copy-aps")?.addEventListener("click", () => {
-    const val = root.querySelector("#dm-out-aps")?.value;
-    if (val) navigator.clipboard?.writeText(val);
-  });
+  runBtn.addEventListener("click", compute);
+  root.querySelector("#dm-copy-pront")?.addEventListener("click", () => copyField(root, "#dm-out-pront", badges));
+  root.querySelector("#dm-copy-aps")?.addEventListener("click", () => copyField(root, "#dm-out-aps", badges));
 }
