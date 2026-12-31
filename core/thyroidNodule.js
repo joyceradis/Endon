@@ -13,9 +13,9 @@ export const marechalFlorianoUbs = [
 export const tiradsReferenceRows = [
   { cat: "TR1", pts: "0 pts", label: "Benigno", fna: "Não indicar", follow: "Sem seguimento", route: "Manejo UBS" },
   { cat: "TR2", pts: "2 pts", label: "Não suspeito", fna: "Não indicar", follow: "Sem seguimento", route: "Manejo UBS" },
-  { cat: "TR3", pts: "3 pts", label: "Levemente suspeito", fna: ">= 2,5 cm", follow: ">= 1,5 cm (1, 3 e 5 anos)", route: "OCI 60d (se PAAF)" },
-  { cat: "TR4", pts: "4 a 6 pts", label: "Moderadamente suspeito", fna: ">= 1,5 cm", follow: ">= 1,0 cm (1, 2, 3 e 5 anos)", route: "OCI 30d (se PAAF)" },
-  { cat: "TR5", pts: ">= 7 pts", label: "Altamente suspeito", fna: ">= 1,0 cm", follow: ">= 0,5 cm (anual por 5 anos)", route: "OCI 30d (se PAAF)" }
+  { cat: "TR3", pts: "3 pts", label: "Levemente suspeito", fna: ">= 2,5 cm", follow: ">= 1,5 cm (1, 3 e 5 anos)", route: "BPA-I + SIGTAP avulso (prazo clínico 60d)" },
+  { cat: "TR4", pts: "4 a 6 pts", label: "Moderadamente suspeito", fna: ">= 1,5 cm", follow: ">= 1,0 cm (1, 2, 3 e 5 anos)", route: "BPA-I + SIGTAP avulso (prazo prioritário 30d)" },
+  { cat: "TR5", pts: ">= 7 pts", label: "Altamente suspeito", fna: ">= 1,0 cm", follow: ">= 0,5 cm (anual por 5 anos)", route: "BPA-I + SIGTAP avulso (prazo prioritário 30d)" }
 ];
 
 export const bethesdaCatalog = {
@@ -76,16 +76,27 @@ function computeTirads(input) {
     };
   }
 
+  if (Number(input.composition) === 0) {
+    return {
+      points: 0,
+      category: "TR1",
+      label: "Benigno",
+      recommendation: "Sem indicação de PAAF ou seguimento de rotina pelo ACR TI-RADS.",
+      fnaIndicated: false,
+      followUpPlan: "Sem seguimento ultrassonográfico de rotina (exceto surgimento de sintomas)."
+    };
+  }
+
   const fociPoints =
     (input.fociMacro ? 1 : 0) +
     (input.fociPeripheral ? 2 : 0) +
     (input.fociPunctate ? 3 : 0);
 
   const points =
-    (input.composition || 0) +
-    (input.echogenicity || 0) +
-    (input.shape || 0) +
-    (input.margin || 0) +
+    Number(input.composition || 0) +
+    Number(input.echogenicity || 0) +
+    Number(input.shape || 0) +
+    Number(input.margin || 0) +
     fociPoints;
 
   let category = "TR1";
@@ -99,7 +110,7 @@ function computeTirads(input) {
   } else if (points === 3) {
     category = "TR3";
     label = "Levemente suspeito";
-  } else if (points >= 1) {
+  } else if (points === 2) {
     category = "TR2";
     label = "Não suspeito";
   }
@@ -152,33 +163,37 @@ function computeTirads(input) {
   return { points, category, label, recommendation, fnaIndicated, followUpPlan };
 }
 
+function utcDayNumber(isoDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || "");
+  if (!match) throw new Error("todayIso e cycleStartDate devem usar YYYY-MM-DD");
+
+  const [year, month, day] = match.slice(1).map(Number);
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth[month - 1]) {
+    throw new Error("Data inválida; esperado YYYY-MM-DD");
+  }
+  return Date.UTC(year, month - 1, day) / 86400000;
+}
+
 function computeSla(input, recommendedRouteDays) {
-  if (input.pmaeRegime !== "oci") {
+  const limitDays = input.routeDays || recommendedRouteDays;
+  const regimeLabel =
+    input.pmaeRegime === "oci"
+      ? "APAC OCI (opção futura)"
+      : "BPA-I + solicitações SIGTAP avulsas — prazo Lei 30/60 dias";
+
+  if (!input.cycleStartDate) {
     return {
       active: false,
       daysElapsed: null,
-      limitDays: null,
-      status: "fora_oci",
-      label: "Fora de OCI (Seguimento BPA-I)"
-    };
-  }
-
-  const limitDays = input.routeDays || recommendedRouteDays;
-  if (!input.cycleStartDate) {
-    return {
-      active: true,
-      daysElapsed: 0,
       limitDays,
-      status: "verde",
-      label: "Dia 0/" + limitDays + " (Abertura hoje)"
+      status: "data_incompleta",
+      label: regimeLabel + " | Prazo indisponível: informe a data de início"
     };
   }
 
-  const start = new Date(input.cycleStartDate + "T00:00:00");
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const diff = Math.max(0, Math.floor((today - start) / 86400000));
-
+  const diff = Math.max(0, utcDayNumber(input.todayIso) - utcDayNumber(input.cycleStartDate));
   let status = "verde";
   let tag = "No prazo";
   if (diff > limitDays) {
@@ -197,7 +212,7 @@ function computeSla(input, recommendedRouteDays) {
     daysElapsed: diff,
     limitDays,
     status,
-    label: "Dia " + diff + "/" + limitDays + " — " + tag
+    label: regimeLabel + " | Dia " + diff + "/" + limitDays + " — " + tag
   };
 }
 
@@ -267,10 +282,16 @@ export function evaluateThyroidNoduleSus(input) {
     (finalFnaIndicated && (tirads.category === "TR4" || tirads.category === "TR5"));
 
   const recommendedRouteDays = priority30d ? 30 : 60;
-  const sla = computeSla(input, recommendedRouteDays);
+  const sla = computeSla(
+    { ...input, routeDays: priority30d ? 30 : input.routeDays },
+    recommendedRouteDays
+  );
 
+  if (!input.cycleStartDate) {
+    alerts.push("Data de início do acompanhamento ausente: prazo Lei 30/60 dias não calculado.");
+  }
   if (sla.active && input.routeDays === 60 && priority30d) {
-    alerts.push("Critério de suspeita oncológica detectado: reclassificar rota PMAE de 60 dias para 30 dias corridos.");
+    alerts.push("Critério de suspeita oncológica detectado: aplicar prazo de 30 dias corridos da Lei 30/60.");
   }
 
   // CID-10 sugerido
@@ -314,12 +335,22 @@ export function evaluateThyroidNoduleSus(input) {
   if (highRiskBethesda || input.flagLymphNode || input.neckStagingRequested) {
     complementaryExams.push("USG de Cadeias Linfonodais Cervicais (estadiamento pré-operatório)");
   }
+  if (highRiskBethesda || input.outcome === "alta_complexidade") {
+    complementaryExams.push("OCI transversal 09.02.01.001-8 — Risco Cirúrgico (Bethesda IV–VI / alta complexidade; validar elegibilidade e SIGTAP)");
+  }
+  if (input.gravesOrbitopathyThreat) {
+    complementaryExams.push("OCI transversal 09.05.01.006-0 — Neuro-Oftalmologia (orbitopatia compressiva; validar elegibilidade e SIGTAP)");
+  }
   if (input.flagMtcFamily) {
     complementaryExams.push("Calcitonina sérica (rastreio CMT/NEM2)");
   }
 
   // Travas Anti-Glosa e de Encerramento
   const closingCycle = input.pmaeRegime === "oci" && input.outcome !== "aberto";
+  if (input.pmaeRegime === "oci") {
+    alerts.push("APAC OCI é apenas opção futura: a 1ª etapa do PMAE não possui grupo 09.xx exclusivo para tireoide. Confirmar elegibilidade e evitar glosa antes de faturar.");
+    safetyPendencies.push("Opção APAC OCI exige validação da matriz PMAE/SIGTAP vigente; padrão recomendado: BPA-I com solicitações avulsas.");
+  }
   if (closingCycle && !input.hasUsg) {
     safetyPendencies.push("Tentativa de encerrar OCI sem USG de tireoide registrada — risco de glosa por matriz incompleta.");
   }
@@ -368,10 +399,10 @@ export function formatThyroidNoduleSusOutputs(input, res) {
   }[input.modality] || "Presencial";
 
   const outcomeLabel = {
-    aberto: "Manter ciclo aberto (aguardando exames/laudo)",
-    alta_ubs: "Alta da atenção especializada com plano de seguimento na UBS (OCI encerrada)",
-    seguimento_esp: "Transição para seguimento especializado contínuo (OCI encerrada -> próximas em BPA-I)",
-    alta_complexidade: "Encaminhamento para Alta Complexidade — Cirurgia de Cabeça e Pescoço / UNACON SESA-ES (OCI encerrada)"
+    aberto: "Acompanhamento em andamento (aguardando exames/laudo)",
+    alta_ubs: "Alta da atenção especializada com plano de seguimento na UBS",
+    seguimento_esp: "Seguimento especializado contínuo via BPA-I",
+    alta_complexidade: "Encaminhamento para Alta Complexidade — Cirurgia de Cabeça e Pescoço / UNACON SESA-ES"
   }[input.outcome] || "Conduta em definição";
 
   const tshSummary =
@@ -402,7 +433,7 @@ export function formatThyroidNoduleSusOutputs(input, res) {
     "2. DECISÃO CLÍNICA E CONDUTA",
     "- Recomendação TI-RADS: " + res.tirads.recommendation,
     ...(res.bethesdaNote ? ["- Conduta Bethesda: " + res.bethesdaNote] : []),
-    ...(res.requiredExams.length ? ["- Exames obrigatórios/ciclo: " + res.requiredExams.join("; ")] : []),
+    ...(res.requiredExams.length ? ["- Solicitações SIGTAP: " + res.requiredExams.join("; ")] : []),
     ...(res.complementaryExams.length ? ["- Exames complementares/rede regional: " + res.complementaryExams.join("; ")] : []),
     "- Desfecho definido: " + outcomeLabel,
     ...(res.alerts.length ? ["", "ALERTAS CLÍNICOS/REGULATÓRIOS:", ...res.alerts.map((a) => "* " + a)] : [])
@@ -415,13 +446,13 @@ export function formatThyroidNoduleSusOutputs(input, res) {
     "- CID-10 Principal Sugerido: " + res.suggestedCid + " — " + res.cidDesc,
     "- Instrumento de Registro: " +
       (input.pmaeRegime === "oci"
-        ? "APAC de OCI (Rota " + res.recommendedRouteDays + " dias) — " + (res.closingCycle ? "ENCERRAMENTO COM CONDUTA" : "CICLO EM ANDAMENTO")
-        : "BPA-I Individualizado (seguimento fora de OCI)"),
+        ? "APAC de OCI (opção futura; rota " + res.recommendedRouteDays + " dias) — " + (res.closingCycle ? "ENCERRAMENTO COM CONDUTA" : "CICLO EM ANDAMENTO")
+        : "BPA-I + solicitações SIGTAP avulsas (prazo Lei 30/60 dias; rota " + res.recommendedRouteDays + " dias)"),
     "- Procedimento de Consulta: " +
       res.consultCode +
       (input.pmaeRegime === "oci"
-        ? " -> LANÇAR COMO SECUNDÁRIO NA APAC (BLOQUEAR ENVIO EM BPA-I PARA EVITAR GLOSA POR DUPLICIDADE)"
-        : " -> Faturar em BPA-I com CPF obrigatório"),
+        ? " -> APAC OCI futura: confirmar matriz aplicável e secundários antes do envio (alerta anti-glosa)"
+        : " -> Faturar em BPA-I com CPF obrigatório; exames em solicitações SIGTAP avulsas"),
     "- Município de Residência: " + res.ubsObj.label + " (IBGE " + res.ubsObj.ibge + ")",
     "- Apoio diagnóstico terceirizado/consórcio: " + (input.thirdPartyProvider ? "SIM — validar vínculo de estabelecimento terceiro no CNES" : "Não / Serviço próprio"),
     ...(res.safetyPendencies.length
@@ -445,12 +476,12 @@ export function formatThyroidNoduleSusOutputs(input, res) {
     ];
   } else if (input.outcome === "aberto") {
     apsLines = [
-      "SOLICITAÇÃO DE APOIO E BUSCA ATIVA — CICLO PMAE EM ANDAMENTO",
+      "SOLICITAÇÃO DE APOIO E BUSCA ATIVA — ACOMPANHAMENTO EM ANDAMENTO",
       "Destino: Regulação Municipal / " + res.ubsObj.label + " (Marechal Floriano-ES)",
       "Status do Prazo: " + res.sla.label,
       "",
       "Paciente em investigação de nódulo tireoidiano (" + noduleSummary + ").",
-      "Pendências para fechar o ciclo no prazo: " +
+      "Pendências para concluir a investigação no prazo: " +
         (res.requiredExams.concat(res.complementaryExams).join("; ") || "Retorno com resultados anexados") + ".",
       "Ação solicitada à equipe da UBS / ACS: confirmar realização dos exames e garantir retorno ao especialista antes do limite de " +
         (res.sla.limitDays || res.recommendedRouteDays) + " dias."

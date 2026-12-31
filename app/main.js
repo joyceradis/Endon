@@ -1,10 +1,9 @@
 import { modules } from "../modules/registry.js";
 import { diabetes, bindDiabetes } from "../modules/diabetes.js";
 import { inbox, bindInbox } from "../modules/inbox.js";
+import { thyroidNodule, bindThyroidNodule } from "../modules/tireoide.js";
 import { candidates, clinicalParameters, pmaeTransversalOcis } from "../evidence/catalog.js";
 import {
-  evaluateThyroidSus,
-  formatThyroidSusOutputs,
   evaluateBoneSus,
   formatBoneSusOutputs,
   evaluateObesitySus,
@@ -66,63 +65,6 @@ function overview() {
     modules.filter((m) => m.id !== "overview").map((m) => '<article class="panel"><span class="state">' + statusName[m.status] + '</span><h2><a href="#/' + m.id + '">' + m.title + "</a></h2><p>" + m.topics.slice(0, 3).join(" · ") + "</p></article>").join("") +
     "</div>"
   );
-}
-
-function tireoideView() {
-  return (
-    '<div class="eyebrow">Eixo Tireoidiano & Nódulos · SUS-ES</div><h1>Tireoide</h1>' +
-    "<p>ACR TI-RADS (2017), Bethesda, dose segura de Levotiroxina e OCI Neuro-Oftalmologia (09.05.01.006-0).</p>" +
-    '<section class="panel"><div class="form-grid">' +
-    '<div class="field"><label for="ty-comp">Composição</label><select id="ty-comp" class="ctl"><option value="cystic">Cística (0)</option><option value="spongiform">Espongiforme (0)</option><option value="mixed">Mista (1)</option><option value="solid" selected>Sólida (2)</option></select></div>' +
-    '<div class="field"><label for="ty-echo">Ecogenicidade</label><select id="ty-echo" class="ctl"><option value="anechoic">Anecoica (0)</option><option value="iso_hyper">Iso/hiperecoica (1)</option><option value="hypo" selected>Hipoecoica (2)</option><option value="very_hypo">Muito hipoecoica (3)</option></select></div>' +
-    '<div class="field"><label for="ty-shape">Formato</label><select id="ty-shape" class="ctl"><option value="wider">Mais largo que alto (0)</option><option value="taller">Mais alto que largo (3)</option></select></div>' +
-    '<div class="field"><label for="ty-margin">Margem</label><select id="ty-margin" class="ctl"><option value="smooth_ill">Lisa/mal definida (0)</option><option value="lobulated_irregular">Lobulada/irregular (2)</option><option value="extrathyroidal">Extratireoidiana (3)</option></select></div>' +
-    '<div class="field"><label for="ty-diam">Diâmetro (cm)</label><input id="ty-diam" class="ctl" type="number" step="0.1" placeholder="1.6"></div>' +
-    '<div class="field"><label for="ty-beth">Bethesda prévio</label><select id="ty-beth" class="ctl"><option value="none">Sem PAAF</option><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="V">V</option><option value="VI">VI</option></select></div>' +
-    '<div class="field"><label for="ty-tsh">TSH (mUI/L)</label><input id="ty-tsh" class="ctl" type="number" step="0.01" placeholder="8.4"></div>' +
-    '<div class="field"><label for="ty-t4l">T4L (ng/dL)</label><input id="ty-t4l" class="ctl" type="number" step="0.01" placeholder="0.85"></div>' +
-    '<div class="field"><label for="ty-wt">Peso (kg)</label><input id="ty-wt" class="ctl" type="number" step="0.1" placeholder="68"></div>' +
-    '<div class="field"><label for="ty-age">Idade (anos)</label><input id="ty-age" class="ctl" type="number" value="52"></div>' +
-    "</div>" +
-    '<div class="checks-row">' +
-    '<label class="chk"><input type="checkbox" class="ty-foci" value="macro"> Macrocalcificação (+1)</label>' +
-    '<label class="chk"><input type="checkbox" class="ty-foci" value="rim"> Casca periférica (+2)</label>' +
-    '<label class="chk"><input type="checkbox" class="ty-foci" value="punctate"> Focos puntiformes (+3)</label>' +
-    '<label class="chk"><input id="ty-cad" type="checkbox"> Cardiopatia</label>' +
-    '<label class="chk"><input id="ty-preg" type="checkbox"> Gestante</label>' +
-    '<label class="chk"><input id="ty-orb" type="checkbox"> Orbitopatia Graves grave (OCI 09.05.01.006-0)</label>' +
-    "</div>" +
-    '<div class="actions"><button type="button" id="ty-run">Classificar TI-RADS e LT4</button><button type="button" class="btn-sec" id="ty-cp">Copiar Prontuário</button></div>' +
-    '<div id="ty-st" class="badges-box" role="status"></div>' +
-    '<div class="out-grid"><div class="field"><label for="ty-out">Síntese e Contrarreferência</label><textarea id="ty-out" class="ctl out-area" rows="9" readonly></textarea></div></div></section>'
-  );
-}
-
-function bindTireoide(root) {
-  root.querySelector("#ty-run")?.addEventListener("click", () => {
-    const foci = Array.from(root.querySelectorAll(".ty-foci:checked")).map((c) => c.value);
-    const inp = {
-      composition: root.querySelector("#ty-comp")?.value,
-      echogenicity: root.querySelector("#ty-echo")?.value,
-      shape: root.querySelector("#ty-shape")?.value,
-      margin: root.querySelector("#ty-margin")?.value,
-      foci,
-      maxDiameterCm: numVal(root, "#ty-diam"),
-      bethesda: root.querySelector("#ty-beth")?.value,
-      tsh: numVal(root, "#ty-tsh"),
-      freeT4: numVal(root, "#ty-t4l"),
-      weightKg: numVal(root, "#ty-wt"),
-      ageYears: numVal(root, "#ty-age"),
-      coronaryDisease: Boolean(root.querySelector("#ty-cad")?.checked),
-      pregnant: Boolean(root.querySelector("#ty-preg")?.checked),
-      gravesOrbitopathyThreat: Boolean(root.querySelector("#ty-orb")?.checked)
-    };
-    const res = evaluateThyroidSus(inp);
-    const out = formatThyroidSusOutputs(inp, res);
-    root.querySelector("#ty-st").textContent = res.trLevel + " (" + res.points + " pts) · " + res.noduleAction;
-    root.querySelector("#ty-out").value = out.prontuario + "\n\n" + out.contrarreferencia;
-  });
-  root.querySelector("#ty-cp")?.addEventListener("click", () => copyOut(root, "#ty-out", "#ty-st"));
 }
 
 function osseoView() {
@@ -295,7 +237,7 @@ function render() {
   renderNav();
   if (m.id === "overview") view.innerHTML = overview();
   else if (m.id === "diabetes") view.innerHTML = diabetes();
-  else if (m.id === "tireoide") view.innerHTML = tireoideView();
+  else if (m.id === "tireoide") view.innerHTML = thyroidNodule();
   else if (m.id === "osseo") view.innerHTML = osseoView();
   else if (m.id === "obesidade") view.innerHTML = obesidadeView();
   else if (m.id === "lipidios") view.innerHTML = lipidiosView();
@@ -304,7 +246,7 @@ function render() {
   else view.innerHTML = specialtyGuide(m);
 
   if (m.id === "diabetes") bindDiabetes(view);
-  else if (m.id === "tireoide") bindTireoide(view);
+  else if (m.id === "tireoide") bindThyroidNodule(view);
   else if (m.id === "osseo") bindOsseo(view);
   else if (m.id === "obesidade") bindObesidade(view);
   else if (m.id === "lipidios") bindLipidios(view);

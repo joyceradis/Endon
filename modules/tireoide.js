@@ -6,6 +6,15 @@ import {
   formatThyroidNoduleSusOutputs
 } from "../core/thyroidNodule.js";
 
+function localIsoDate() {
+  const date = new Date();
+  return [
+    String(date.getFullYear()).padStart(4, "0"),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
 function tiradsTable() {
   const body = tiradsReferenceRows
     .map(
@@ -40,12 +49,12 @@ export function thyroidNodule() {
     .map((u) => '<option value="' + u.id + '">' + u.label + "</option>")
     .join("");
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = localIsoDate();
 
   return (
     '<div class="eyebrow">Endocrinologia Especializada / PMAE Marechal Floriano-ES (Zero-PHI)</div>' +
     "<h1>Nódulo Tireoidiano — Modo Especialista</h1>" +
-    "<p>Sessão volátil em memória (sem nome, CPF ou CNS). Integra Regra do TSH, calculadora ACR TI-RADS, Bethesda (3ª ed.), SLA de ciclo OCI (30/60 dias) e trava anti-glosa SIGTAP (APAC × BPA-I).</p>" +
+    "<p>Sessão volátil em memória (sem nome, CPF ou CNS). Integra Regra do TSH, calculadora ACR TI-RADS, Bethesda (3ª ed.), prazo legal de 30/60 dias e faturamento padrão BPA-I com solicitações SIGTAP avulsas. APAC OCI permanece como opção futura sujeita a validação anti-glosa.</p>" +
     '<section class="panel" id="tn-workstation">' +
     "<h2>1. Contexto do atendimento, PMAE e rede municipal</h2>" +
     '<div class="form-grid">' +
@@ -60,18 +69,18 @@ export function thyroidNodule() {
     '<option value="teleinterconsulta">Teleinterconsulta (Apoio à UBS)</option>' +
     "</select></div>" +
     '<div class="field"><label for="tn-regime">Regime PMAE / Faturamento</label><select id="tn-regime" class="ctl">' +
-    '<option value="oci" selected>Em Ciclo OCI (APAC + secundários)</option>' +
-    '<option value="fora_oci">Fora de OCI (Seguimento BPA-I)</option>' +
+    '<option value="bpa_i" selected>BPA-I + solicitações SIGTAP avulsas (padrão)</option>' +
+    '<option value="oci">APAC OCI (opção futura; validar anti-glosa)</option>' +
     "</select></div>" +
-    '<div class="field"><label for="tn-route">Rota de Prazo OCI</label><select id="tn-route" class="ctl">' +
-    '<option value="30" selected>30 dias (Suspeita Oncológica)</option>' +
-    '<option value="60">60 dias (Clínica)</option>' +
+    '<div class="field"><label for="tn-route">Prazo legal de acompanhamento</label><select id="tn-route" class="ctl">' +
+    '<option value="60" selected>60 dias (clínica)</option>' +
+    '<option value="30">30 dias (suspeita oncológica)</option>' +
     "</select></div>" +
-    '<div class="field"><label for="tn-start">Abertura do Ciclo OCI</label><input id="tn-start" class="ctl" type="date" value="' + todayIso + '"></div>' +
-    '<div class="field"><label for="tn-stage">Momento do Ciclo</label><select id="tn-stage" class="ctl">' +
-    '<option value="1ª Consulta (Abertura)">1ª Consulta (Abertura)</option>' +
+    '<div class="field"><label for="tn-start">Data de início do acompanhamento</label><input id="tn-start" class="ctl" type="date" value="' + todayIso + '"></div>' +
+    '<div class="field"><label for="tn-stage">Momento do acompanhamento</label><select id="tn-stage" class="ctl">' +
+    '<option value="1ª Consulta (Abertura)">1ª consulta</option>' +
     '<option value="Retorno Intermediário">Retorno Intermediário</option>' +
-    '<option value="Retorno de Encerramento" selected>Retorno de Encerramento</option>' +
+    '<option value="Retorno de Encerramento" selected>Encerramento</option>' +
     "</select></div>" +
     '<div class="field"><label for="tn-ubs">UBS de Origem (Marechal Floriano)</label><select id="tn-ubs" class="ctl">' + ubsOptions + "</select></div>" +
     "</div>" +
@@ -89,6 +98,7 @@ export function thyroidNodule() {
     '<label class="chk"><input id="tn-flag-ln" type="checkbox"> Linfonodomegalia cervical suspeita</label>' +
     '<label class="chk"><input id="tn-flag-rad" type="checkbox"> Irradiação cervical prévia</label>' +
     '<label class="chk"><input id="tn-flag-mtc" type="checkbox"> História familiar CMT / NEM2</label>' +
+    '<label class="chk"><input id="tn-orbitopathy" type="checkbox"> Orbitopatia compressiva (avaliar OCI Neuro-Oftalmologia)</label>' +
     "</div>" +
     '<div class="form-grid">' +
     '<div class="field"><label for="tn-tsh-status">Status do TSH</label><select id="tn-tsh-status" class="ctl">' +
@@ -151,10 +161,10 @@ export function thyroidNodule() {
     '<option value="1" selected>1ª PAAF</option>' +
     '<option value="2">2ª PAAF (repetição)</option>' +
     "</select></div>" +
-    '<div class="field"><label for="tn-outcome">Desfecho do Ciclo PMAE</label><select id="tn-outcome" class="ctl">' +
-    '<option value="aberto">Manter ciclo aberto (aguardando exames/PAAF)</option>' +
-    '<option value="alta_ubs" selected>Alta com plano p/ UBS (encerra OCI)</option>' +
-    '<option value="seguimento_esp">Seguimento especializado (encerra OCI -> BPA-I)</option>' +
+    '<div class="field"><label for="tn-outcome">Desfecho do acompanhamento</label><select id="tn-outcome" class="ctl">' +
+    '<option value="aberto">Acompanhamento em andamento (aguardando exames/PAAF)</option>' +
+    '<option value="alta_ubs" selected>Alta com plano para UBS</option>' +
+    '<option value="seguimento_esp">Seguimento especializado via BPA-I</option>' +
     '<option value="alta_complexidade">Encaminhar Cirurgia Cabeça e Pescoço / UNACON</option>' +
     "</select></div>" +
     "</div>" +
@@ -184,7 +194,7 @@ export function thyroidNodule() {
     "</div>" +
 
     '<section class="panel">' +
-    "<h2>Matriz de Referência Rápida — ACR TI-RADS × Rotas PMAE</h2>" +
+    "<h2>Matriz de Referência Rápida — ACR TI-RADS × Prazo legal</h2>" +
     tiradsTable() +
     '<p class="muted">Lembrete Zero-PHI: validar CPF/CNS, raça/cor e compatibilidade SIGTAP da competência diretamente no prontuário/faturamento (SIA/SUS).</p>' +
     "</section>" +
@@ -217,9 +227,10 @@ export function bindThyroidNodule(root) {
     const input = {
       cbo: root.querySelector("#tn-cbo")?.value || "2251-55 (Endocrinologista e Metabologista)",
       modality: root.querySelector("#tn-modality")?.value || "presencial",
-      pmaeRegime: root.querySelector("#tn-regime")?.value || "oci",
-      routeDays: Number(root.querySelector("#tn-route")?.value || 30),
+      pmaeRegime: root.querySelector("#tn-regime")?.value || "bpa_i",
+      routeDays: Number(root.querySelector("#tn-route")?.value || 60),
       cycleStartDate: root.querySelector("#tn-start")?.value || "",
+      todayIso: localIsoDate(),
       cycleStage: root.querySelector("#tn-stage")?.value || "Retorno de Encerramento",
       ubsOrigin: root.querySelector("#tn-ubs")?.value || "sede",
       thirdPartyProvider: Boolean(root.querySelector("#tn-third-party")?.checked),
@@ -232,6 +243,7 @@ export function bindThyroidNodule(root) {
       flagLymphNode: Boolean(root.querySelector("#tn-flag-ln")?.checked),
       flagRadiation: Boolean(root.querySelector("#tn-flag-rad")?.checked),
       flagMtcFamily: Boolean(root.querySelector("#tn-flag-mtc")?.checked),
+      gravesOrbitopathyThreat: Boolean(root.querySelector("#tn-orbitopathy")?.checked),
 
       tshStatus: root.querySelector("#tn-tsh-status")?.value || "normal",
       tshValue: parseNum(root.querySelector("#tn-tsh-val")),
@@ -281,10 +293,10 @@ export function bindThyroidNodule(root) {
     if (kpiSla) {
       kpiSla.textContent = res.sla.active
         ? "Dia " + res.sla.daysElapsed + "/" + res.sla.limitDays
-        : "BPA-I";
+        : "Prazo pendente";
     }
     if (kpiCid) {
-      kpiCid.textContent = res.suggestedCid + " · " + (input.pmaeRegime === "oci" ? "APAC OCI" : "BPA-I");
+      kpiCid.textContent = res.suggestedCid + " · " + (input.pmaeRegime === "oci" ? "APAC OCI (opção futura)" : "BPA-I");
     }
 
     const pOut = root.querySelector("#tn-out-pront");

@@ -7,7 +7,7 @@ Nenhuma das interfaces é um prontuário, uma ferramenta de prescrição ou um p
 ## Interfaces
 
 - **Catálogo original (`public/`):** interface em português, navegação por módulos, busca e governança editorial. Continua sendo a saída servida pela configuração existente de Vercel.
-- **Demonstração modular (`index.html` na raiz):** onze rotas por fragmento, registros glicêmicos fictícios, fila de curadoria e revisão/exportação de uma ficha sintética. Módulos planejados não contêm protocolos operacionais. A compilação da demo é separada e não substitui o catálogo publicado.
+- **Demonstração modular (`index.html` na raiz):** onze rotas por fragmento, registros glicêmicos fictícios, fila de curadoria e revisão/exportação de uma ficha sintética. Os módulos mantêm status explícito `demo`/`planned`; a demonstração não é validada para atendimento. A raiz está estruturada para hospedagem estática no GitHub Pages, sem publicar automaticamente nem substituir o catálogo em `public/`.
 
 ## Desenvolvimento e validação
 
@@ -19,7 +19,7 @@ npm run check && npm test   # valida a demonstração e os contratos sintéticos
 node scripts/build.mjs      # empacota somente a demo em dist/
 ```
 
-Sirva `public/` para inspecionar o catálogo ou `dist/` para abrir a demonstração. O workflow de auditoria roda também a navegação em desktop/mobile e a exportação sintética. Nenhum desses checks equivale a aprovação clínica ou muda o destino de publicação.
+Sirva `public/` para inspecionar o catálogo ou a raiz para abrir a demonstração modular. O workflow de auditoria roda também a navegação em desktop/mobile e a exportação sintética. Nenhum desses checks equivale a aprovação clínica ou publica automaticamente o site.
 
 ## Governança editorial
 
